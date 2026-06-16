@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tema 1. Los Siniestros de Tráfico</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-accent: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent-blue: #2563eb;
+            --accent-blue-light: #dbeafe;
+            --accent-red: #dc2626;
+            --accent-red-light: #fee2e2;
+            --accent-green: #059669;
+            --accent-green-light: #d1fae5;
+            --accent-orange: #ea580c;
+            --accent-orange-light: #ffedd5;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Progress Bar */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            width: 0%;
+            transition: width 0.3s ease;
+            z-index: 1000;
+        }
+
+        /* Slide Container */
+        .presentation {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 10%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            background: var(--bg-primary);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        p, li {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            max-width: 900px;
+            text-align: center;
+        }
+
+        ul {
+            list-style: none;
+            text-align: left;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        li {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            font-size: 1.3rem;
+        }
+
+        li i {
+            color: var(--accent-blue);
+            margin-right: 15px;
+            margin-top: 8px;
+            font-size: 1.2rem;
+            min-width: 24px;
+        }
+
+        /* Layouts & Cards */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card i {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        /* Special Elements */
+        .vs-container {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .vs-box {
+            flex: 1;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .vs-box.bad {
+            background: var(--accent-red-light);
+            border: 2px solid var(--accent-red);
+        }
+
+        .vs-box.good {
+            background: var(--accent-green-light);
+            border: 2px solid var(--accent-green);
+        }
+
+        .vs-box h3 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .vs-box.bad h3 { color: var(--accent-red); }
+        .vs-box.good h3 { color: var(--accent-green); }
+
+        .vs-divider {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        .highlight-red { color: var(--accent-red); font-weight: bold; }
+        .highlight-blue { color: var(--accent-blue); font-weight: bold; }
+        .highlight-green { color: var(--accent-green); font-weight: bold; }
+
+        .case-study {
+            background: var(--accent-orange-light);
+            border-left: 5px solid var(--accent-orange);
+            padding: 30px;
+            border-radius: 0 16px 16px 0;
+            max-width: 900px;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .case-study h3 {
+            color: var(--accent-orange);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .activity-box {
+            background: var(--accent-blue-light);
+            border-left: 5px solid var(--accent-blue);
+            padding: 30px;
+            border-radius: 0 16px 16px 0;
+            max-width: 900px;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .activity-box h3 {
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .final-question {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--accent-green);
+            text-align: center;
+            max-width: 800px;
+            line-height: 1.4;
+            margin-top: 30px;
+            padding: 40px;
+            border: 2px dashed var(--accent-green);
+            border-radius: 20px;
+            background: var(--accent-green-light);
+        }
+
+        /* Navigation */
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        .slide-counter {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide.active > * {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        .slide.active > *:nth-child(2) { animation-delay: 0.2s; }
+        .slide.active > *:nth-child(3) { animation-delay: 0.4s; }
+        .slide.active > *:nth-child(4) { animation-delay: 0.6s; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 1.8rem; }
+            p, li { font-size: 1.1rem; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .vs-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar"></div>
+
+    <div class="presentation" id="presentation">
+
+        <!-- SLIDE 1: Title -->
+        <div class="slide active">
+            <h1>Los Siniestros de Tráfico</h1>
+            <p style="font-size: 1.6rem; color: var(--text-secondary); margin-top: 10px;">Bloque 1: Conciencia del problema vial y convivencia</p>
+            <div style="margin-top: 40px; font-size: 1.2rem; color: var(--accent-blue);">
+                <i class="fas fa-shield-halved"></i> Curso de Sensibilización y Reeducación Vial
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Intro -->
+        <div class="slide">
+            <h2>Más allá de las normas</h2>
+            <p>Cuando pensamos en tráfico, solemos pensar en señales, multas o pérdida de puntos.</p>
+            <p style="margin-top: 30px; font-size: 1.6rem; color: var(--text-primary);">
+                Pero detrás de cada infracción grave existe una consecuencia mucho mayor: <span class="highlight-red">la posibilidad de provocar un siniestro.</span>
+            </p>
+        </div>
+
+        <!-- SLIDE 3: Concept -->
+        <div class="slide">
+            <h2>¿Accidente o Siniestro?</h2>
+            <p>El lenguaje moldea cómo pensamos sobre la seguridad vial.</p>
+            <div class="vs-container">
+                <div class="vs-box bad">
+                    <h3><i class="fas fa-question-circle"></i> Accidente</h3>
+                    <p>Sugiere casualidad, fatalidad o mala suerte.<br>Transmite que <strong>no se podía evitar</strong>.</p>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="vs-box good">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Siniestro</h3>
+                    <p>Refleja que tiene <strong>causas identificables</strong>.<br>Subraya que, en gran parte, <strong>puede prevenirse</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Goal -->
+        <div class="slide">
+            <h2>Nuestro objetivo</h2>
+            <div class="grid-3" style="margin-top: 20px;">
+                <div class="card">
+                    <i class="fas fa-brain" style="color: var(--accent-blue);"></i>
+                    <h3>Comprender</h3>
+                    <p>No se trata de culpabilizar, sino de entender la realidad del riesgo.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-eye" style="color: var(--accent-orange);"></i>
+                    <h3>Visibilizar</h3>
+                    <p>No se trata de asustar, sino de hacer visible el peligro antes de que ocurra.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-rotate-left" style="color: var(--accent-green);"></i>
+                    <h3>Recuperar</h3>
+                    <p>No solo buscamos recuperar puntos, sino recuperar hábitos seguros.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: 5.1 Dimension -->
+        <div class="slide">
+            <h2>La dimensión real del problema</h2>
+            <p>La gravedad no se mide solo por los fallecidos.</p>
+            <ul style="margin-top: 30px;">
+                <li><i class="fas fa-user-injured"></i> <span>Heridos graves y lesiones permanentes.</span></li>
+                <li><i class="fas fa-heart-broken"></i> <span>Secuelas psicológicas y sufrimiento familiar.</span></li>
+                <li><i class="fas fa-euro-sign"></i> <span>Enorme coste económico y social.</span></li>
+                <li><i class="fas fa-infinity"></i> <span>Un siniestro cambia la vida en cuestión de segundos.</span></li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 6: 5.2 Public Health -->
+        <div class="slide">
+            <h2>Un problema de Salud Pública</h2>
+            <p>Un siniestro grave moviliza a toda la sociedad:</p>
+            <div class="grid-4" style="margin-top: 30px;">
+                <div class="card"><i class="fas fa-truck-medical" style="color:var(--accent-red)"></i><p>Emergencias</p></div>
+                <div class="card"><i class="fas fa-hospital" style="color:var(--accent-blue)"></i><p>Hospitales</p></div>
+                <div class="card"><i class="fas fa-shield-halved" style="color:var(--accent-green)"></i><p>Policía</p></div>
+                <div class="card"><i class="fas fa-gavel" style="color:var(--accent-orange)"></i><p>Juzgados</p></div>
+            </div>
+            <p style="margin-top: 30px; font-size: 1.3rem;">No es solo un problema individual. <span class="highlight-blue">Es un problema de todos.</span></p>
+        </div>
+
+        <!-- SLIDE 7: Activity 1 -->
+        <div class="slide">
+            <h2>Dinámica: ¿Accidente o Siniestro?</h2>
+            <div class="activity-box">
+                <h3><i class="fas fa-lightbulb"></i> Lluvia de ideas</h3>
+                <ul>
+                    <li><i class="fas fa-comments"></i> <span>¿La palabra "accidente" elimina la responsabilidad?</span></li>
+                    <li><i class="fas fa-shield-virus"></i> <span>¿Son inevitables los siniestros?</span></li>
+                    <li><i class="fas fa-language"></i> <span>¿Por qué es importante el lenguaje en seguridad vial?</span></li>
+                </ul>
+                <p style="margin-top: 20px; font-style: italic; text-align: center;">El objetivo no es culpabilizar, sino identificar riesgos y modificar conductas.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: 5.3 Not chance -->
+        <div class="slide">
+            <h2>No son fruto del azar</h2>
+            <p>Los siniestros tienen <span class="highlight-red">factores de riesgo</span> previos.</p>
+            <div class="grid-3" style="margin-top: 30px;">
+                <div class="card">
+                    <i class="fas fa-tachometer-alt" style="color: var(--accent-red);"></i>
+                    <h3>Conducta</h3>
+                    <p>Velocidad, alcohol, móvil, fatiga.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-car-burst" style="color: var(--accent-orange);"></i>
+                    <h3>Vehículo / Vía</h3>
+                    <p>Neumáticos, frenos, curvas, señalización.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-cloud-rain" style="color: var(--accent-blue);"></i>
+                    <h3>Entorno</h3>
+                    <p>Lluvia, niebla, noche, tráfico denso.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: 5.3 Accumulation -->
+        <div class="slide">
+            <h2>La regla de la acumulación</h2>
+            <p>Un factor solo puede no ser fatal. Pero <span class="highlight-red">varios factores juntos reducen el margen de seguridad a cero.</span></p>
+            <div style="margin-top: 40px; font-size: 1.4rem; color: var(--text-primary); text-align: center;">
+                <p>Prisa + Cansancio + Móvil + Exceso de velocidad</p>
+                <p style="font-size: 2rem; margin-top: 10px; color: var(--accent-red);">= Siniestro casi inevitable</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: 5.4 Before impact -->
+        <div class="slide">
+            <h2>El siniestro empieza ANTES del impacto</h2>
+            <p>El choque es solo la consecuencia visible. El riesgo se construye con decisiones previas:</p>
+            <ul style="margin-top: 30px;">
+                <li><i class="fas fa-clock"></i> <span>Salir con prisa.</span></li>
+                <li><i class="fas fa-bed"></i> <span>No haber descansado lo suficiente.</span></li>
+                <li><i class="fas fa-mobile-alt"></i> <span>Dejar el móvil al alcance de la mano.</span></li>
+                <li><i class="fas fa-wine-bottle"></i> <span>Decidir conducir después de beber.</span></li>
+            </ul>
+            <p style="margin-top: 30px; font-size: 1.5rem; color: var(--accent-green);">La verdadera prevención comienza antes de arrancar.</p>
+        </div>
+
+        <!-- SLIDE 11: Case 1 -->
+        <div class="slide">
+            <h2>Caso Real 1</h2>
+            <div class="case-study">
+                <h3><i class="fas fa-car-crash"></i> "Solo miré el móvil un segundo"</h3>
+                <p style="margin-bottom: 20px;">Vía urbana conocida. El conductor recibe un mensaje y mira la pantalla. Un peatón cruza por el paso de cebra. Al volver a mirar, apenas hay tiempo de frenar.</p>
+                <h3 style="font-size: 1.2rem; margin-top: 20px;">Reflexión:</h3>
+                <ul>
+                    <li><i class="fas fa-arrow-right"></i> <span>¿En qué momento empezó realmente el riesgo?</span></li>
+                    <li><i class="fas fa-arrow-right"></i> <span>¿Por qué un trayecto habitual genera exceso de confianza?</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: Case 2 -->
+        <div class="slide">
+            <h2>Caso Real 2</h2>
+            <div class="case-study">
+                <h3><i class="fas fa-car-crash"></i> "Iba con prisa al trabajo"</h3>
+                <p style="margin-bottom: 20px;">Conductora sale tarde. Circula por encima de la velocidad adecuada en una carretera convencional que conoce bien. Entra rápido en una curva, pierde el control e invade el carril contrario.</p>
+                <h3 style="font-size: 1.2rem; margin-top: 20px;">Reflexión:</h3>
+                <ul>
+                    <li><i class="fas fa-arrow-right"></i> <span>¿Conocer la vía elimina el peligro?</span></li>
+                    <li><i class="fas fa-arrow-right"></i> <span>¿Merece la pena el riesgo por llegar unos minutos antes?</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: 5.5 Driver factor -->
+        <div class="slide">
+            <h2>El conductor: Factor clave</h2>
+            <p>Tomamos cientos de decisiones por minuto. Podemos ser el <span class="highlight-red">mayor riesgo</span> o la <span class="highlight-green">mejor prevención</span>.</p>
+            <div class="grid-2" style="margin-top: 30px;">
+                <div class="card">
+                    <h3 style="color: var(--accent-red);">Factor de Riesgo</h3>
+                    <p>Mantener velocidad bajo lluvia, contestar al móvil, conducir cansado, no ceder el paso.</p>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--accent-green);">Factor de Prevención</h3>
+                    <p>Reducir velocidad, guardar el móvil, detenerse a descansar, anticiparse al peatón.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 14: 5.5 Dangerous thoughts -->
+        <div class="slide">
+            <h2>Pensamientos peligrosos</h2>
+            <p>Frases que reflejan una baja percepción del riesgo:</p>
+            <div class="grid-3" style="margin-top: 30px;">
+                <div class="card"><p>"<em>Yo controlo.</em>"</p></div>
+                <div class="card"><p>"<em>Solo es un segundo.</em>"</p></div>
+                <div class="card"><p>"<em>Conozco esta carretera.</em>"</p></div>
+                <div class="card"><p>"<em>Nunca me ha pasado nada.</em>"</p></div>
+                <div class="card"><p>"<em>He bebido muy poco.</em>"</p></div>
+                <div class="card"><p>"<em>Los demás también lo hacen.</em>"</p></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 15: 5.6 Risk perception -->
+        <div class="slide">
+            <h2>La percepción del riesgo</h2>
+            <p>Es la capacidad de reconocer el peligro <span class="highlight-blue">antes</span> de que se produzca el daño.</p>
+            <ul style="margin-top: 30px;">
+                <li><i class="fas fa-arrow-down" style="color: var(--accent-red);"></i> <span>Se reduce por: Exceso de confianza, rutina, presión del tiempo o sensación de seguridad por el vehículo moderno.</span></li>
+                <li><i class="fas fa-arrow-up" style="color: var(--accent-green);"></i> <span>Aumentarla no es conducir con miedo, es <strong>conducir con conciencia</strong>.</span></li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 16: Activity 2 -->
+        <div class="slide">
+            <h2>Dinámica: Mapa de Factores de Riesgo</h2>
+            <div class="activity-box">
+                <h3><i class="fas fa-sitemap"></i> Clasificación en grupo</h3>
+                <p>Identifica y clasifica los factores que pueden contribuir a un siniestro en 4 categorías:</p>
+                <div class="grid-4" style="margin-top: 20px;">
+                    <div class="card" style="padding: 15px;"><h3 style="font-size: 1.1rem;">Persona</h3></div>
+                    <div class="card" style="padding: 15px;"><h3 style="font-size: 1.1rem;">Vehículo</h3></div>
+                    <div class="card" style="padding: 15px;"><h3 style="font-size: 1.1rem;">Vía</h3></div>
+                    <div class="card" style="padding: 15px;"><h3 style="font-size: 1.1rem;">Entorno</h3></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 17: Activity 4 -->
+        <div class="slide">
+            <h2>Debate: "Yo controlo"</h2>
+            <div class="activity-box">
+                <h3><i class="fas fa-comments"></i> Desmontando la falsa sensación de control</h3>
+                <p style="margin-bottom: 20px;">Analiza el peligro real que esconden estas frases y qué respuesta preventiva darías:</p>
+                <ul>
+                    <li><i class="fas fa-quote-left"></i> <span>"Solo miro el móvil cuando no hay tráfico."</span></li>
+                    <li><i class="fas fa-quote-left"></i> <span>"Si voy rápido, pero atento, no pasa nada."</span></li>
+                    <li><i class="fas fa-quote-left"></i> <span>"Solo me salto esta norma cuando no hay nadie."</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 18: 5.7 Vehicle -->
+        <div class="slide">
+            <h2>El Vehículo</h2>
+            <p>Un vehículo en buen estado ofrece margen de seguridad. Uno en mal estado convierte lo controlable en crítico.</p>
+            <div class="grid-3" style="margin-top: 30px;">
+                <div class="card">
+                    <i class="fas fa-circle-dot" style="color: var(--accent-red);"></i>
+                    <h3>Neumáticos</h3>
+                    <p>Único contacto con la vía. Clave en frenado y adherencia.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-compact-disc" style="color: var(--accent-orange);"></i>
+                    <h3>Frenos</h3>
+                    <p>Deben responder correctamente en cualquier situación.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-lightbulb" style="color: var(--accent-blue);"></i>
+                    <h3>Luces</h3>
+                    <p>Esenciales para ver y, sobre todo, para ser visto.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 19: 5.8 Road -->
+        <div class="slide">
+            <h2>La Vía</h2>
+            <p>No todas las vías exigen la misma conducción. Hay que adaptar la velocidad a la realidad de la carretera.</p>
+            <ul style="margin-top: 30px;">
+                <li><i class="fas fa-road"></i> <span><strong>Carreteras convencionales:</strong> Doble sentido, curvas, accesos laterales, ciclistas.</span></li>
+                <li><i class="fas fa-city"></i> <span><strong>Zonas urbanas y travesías:</strong> Peatones, pasos de cebra, distracciones.</span></li>
+                <li><i class="fas fa-school"></i> <span><strong>Entornos escolares:</strong> Máxima precaución, niños imprevisibles.</span></li>
+            </ul>
+            <p style="margin-top: 20px; font-size: 1.3rem; color: var(--accent-orange);">Cumplir el límite máximo no siempre es suficiente si las condiciones son adversas.</p>
+        </div>
+
+        <!-- SLIDE 20: 5.9 Environment -->
+        <div class="slide">
+            <h2>El Entorno</h2>
+            <p>Las condiciones externas cambian el nivel de riesgo en segundos.</p>
+            <div class="grid-4" style="margin-top: 30px;">
+                <div class="card"><i class="fas fa-cloud-showers-heavy" style="color:var(--accent-blue)"></i><p>Lluvia / Aquaplaning</p></div>
+                <div class="card"><i class="fas fa-smog" style="color:var(--text-muted)"></i><p>Niebla / Baja visibilidad</p></div>
+                <div class="card"><i class="fas fa-sun" style="color:var(--accent-orange)"></i><p>Deslumbramiento</p></div>
+                <div class="card"><i class="fas fa-moon" style="color:var(--accent-blue)"></i><p>Conducción nocturna</p></div>
+            </div>
+            <p style="margin-top: 30px; font-size: 1.4rem;">La norma marca el mínimo. La prudencia adapta la conducción.</p>
+        </div>
+
+        <!-- SLIDE 21: Case 4 & 5 -->
+        <div class="slide">
+            <h2>Casos Reales 4 y 5</h2>
+            <div class="grid-2">
+                <div class="case-study" style="margin-top: 0;">
+                    <h3><i class="fas fa-car-burst"></i> "El vehículo no estaba bien"</h3>
+                    <p>Conductor profesional con neumáticos desgastados. Llueve, frena fuerte y el vehículo no responde.</p>
+                    <p style="margin-top: 10px; color: var(--accent-orange); font-size: 1.1rem;"><strong>Clave:</strong> El mantenimiento es prevención.</p>
+                </div>
+                <div class="case-study" style="margin-top: 0;">
+                    <h3><i class="fas fa-car-burst"></i> "Apareció de repente"</h3>
+                    <p>Calle urbana con coches aparcados. Un niño cruza entre los vehículos. El conductor iba al límite, pero no adaptó la velocidad.</p>
+                    <p style="margin-top: 10px; color: var(--accent-orange); font-size: 1.1rem;"><strong>Clave:</strong> Anticiparse a lo imprevisible.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 22: 5.10 Dynamics -->
+        <div class="slide">
+            <h2>Dinámica de un siniestro</h2>
+            <p>El siniestro no es un instante, es una secuencia de fases:</p>
+            <div class="grid-3" style="margin-top: 30px;">
+                <div class="card">
+                    <h3>1. Previa</h3>
+                    <p>Decisiones incorrectas (prisa, móvil, cansancio).</p>
+                </div>
+                <div class="card">
+                    <h3>2. Percepción</h3>
+                    <p>El conductor detecta (o no) el peligro.</p>
+                </div>
+                <div class="card">
+                    <h3>3. Reacción</h3>
+                    <p>Tiempo que tarda en decidir y mover el pie.</p>
+                </div>
+                <div class="card">
+                    <h3>4. Frenado</h3>
+                    <p>Depende de velocidad, neumáticos y vía.</p>
+                </div>
+                <div class="card">
+                    <h3>5. Impacto</h3>
+                    <p>Liberación brutal de energía física.</p>
+                </div>
+                <div class="card">
+                    <h3>6. Posterior</h3>
+                    <p>Lesiones, trauma, juicios, duelo.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 23: 5.11 Forces -->
+        <div class="slide">
+            <h2>La magnitud de las fuerzas</h2>
+            <p>El cuerpo humano no está diseñado para soportar los impactos de un vehículo en movimiento.</p>
+            <div style="margin-top: 40px; font-size: 1.6rem; text-align: center; max-width: 800px;">
+                <p>A mayor velocidad = <span class="highlight-red">Mayor energía liberada</span></p>
+                <p style="margin-top: 20px;">Un pequeño aumento de velocidad reduce drásticamente el margen de error y <span class="highlight-red">multiplica la gravedad de las lesiones</span>.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 24: Activity 3 -->
+        <div class="slide">
+            <h2>Dinámica: "Antes del impacto"</h2>
+            <div class="activity-box">
+                <h3><i class="fas fa-search"></i> Análisis de caso</h3>
+                <p style="margin-bottom: 20px;">"Un conductor circula tras una jornada larga. Va cansado, pega el coche de delante y corre en una curva. Frena tarde al encontrar un vehículo lento."</p>
+                <ul>
+                    <li><i class="fas fa-arrow-right"></i> <span>¿Qué factores de riesgo aparecen <strong>antes</strong> del siniestro?</span></li>
+                    <li><i class="fas fa-arrow-right"></i> <span>¿En qué momento exacto se pudo haber evitado?</span></li>
+                    <li><i class="fas fa-arrow-right"></i> <span>¿Qué decisiones alternativas tenía?</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 25: 5.12 Physical consequences -->
+        <div class="slide">
+            <h2>Consecuencias físicas</h2>
+            <p>El impacto cambia la vida. Las lesiones van mucho más allá del momento del choque.</p>
+            <div class="grid-2" style="margin-top: 30px;">
+                <div class="card">
+                    <h3 style="color: var(--accent-red);">Lesiones Inmediatas</h3>
+                    <p>Traumatismos, fracturas, latigazo cervical, hemorragias internas.</p>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--accent-orange);">Secuelas a Largo Plazo</h3>
+                    <p>Discapacidad permanente, dolor crónico, pérdida de autonomía, amputaciones.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 26: 5.13 Pedestrians -->
+        <div class="slide">
+            <h2>El peatón: Máxima vulnerabilidad</h2>
+            <p>No tiene carrocería, ni cinturón, ni airbag. Su cuerpo absorbe toda la energía.</p>
+            <ul style="margin-top: 30px;">
+                <li><i class="fas fa-child"></i> <span><strong>Niños:</strong> Menor estatura, imprevisibles, ocultos tras vehículos.</span></li>
+                <li><i class="fas fa-person-cane"></i> <span><strong>Mayores:</strong> Mayor fragilidad física, recuperación complicada.</span></li>
+            </ul>
+            <p style="margin-top: 30px; font-size: 1.5rem; color: var(--accent-green);">
+                Un conductor responsable no se pregunta solo si tiene prioridad, sino si su velocidad permite evitar el daño.
+            </p>
+        </div>
+
+        <!-- SLIDE 27: 5.14 Psychological -->
+        <div class="slide">
+            <h2>Consecuencias psicológicas</h2>
+            <p>Las heridas invisibles que condicionan la vida diaria.</p>
+            <div class="grid-3" style="margin-top: 30px;">
+                <div class="card">
+                    <i class="fas fa-frown" style="color: var(--accent-red);"></i>
+                    <h3>Víctimas</h3>
+                    <p>Estrés postraumático, miedo a conducir o viajar, ansiedad.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-heart-crack" style="color: var(--accent-orange);"></i>
+                    <h3>Familiares</h3>
+                    <p>Duelo complicado, angustia constante, cambios en la dinámica familiar.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-user-ninja" style="color: var(--accent-blue);"></i>
+                    <h3>Causante</h3>
+                    <p>Sentimiento de culpa, vergüenza, trauma por el daño causado.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 28: 5.15 & 5.16 Family & Econ -->
+        <div class="slide">
+            <h2>El efecto dominó: Familia y Sociedad</h2>
+            <p>Un siniestro no le ocurre solo al conductor. Rompe el entorno.</p>
+            <ul style="margin-top: 30px;">
+                <li><i class="fas fa-house-chimney-crack"></i> <span><strong>Familia:</strong> Reorganización total, cuidados a largo plazo, pérdida de proyectos de vida, impacto económico.</span></li>
+                <li><i class="fas fa-briefcase"></i> <span><strong>Ámbito Laboral:</strong> Bajas, pérdida de empleo (especialmente en conductores profesionales), incapacidades.</span></li>
+                <li><i class="fas fa-coins"></i> <span><strong>Sociedad:</strong> Costes sanitarios, judiciales, pérdida de productividad, daño al tejido social.</span></li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 29: Case 3 -->
+        <div class="slide">
+            <h2>Caso Real 3</h2>
+            <div class="case-study">
+                <h3><i class="fas fa-car-crash"></i> "No había bebido tanto"</h3>
+                <p style="margin-bottom: 20px;">Un conductor sale de una comida. Se siente "bien" y decide conducir. Durante el trayecto reacciona tarde ante una retención y golpea al vehículo de delante.</p>
+                <h3 style="font-size: 1.2rem; margin-top: 20px;">Reflexión:</h3>
+                <ul>
+                    <li><i class="fas fa-arrow-right"></i> <span>¿Por qué no es fiable la sensación subjetiva de "yo estoy bien"?</span></li>
+                    <li><i class="fas fa-arrow-right"></i> <span>¿Qué alternativas reales existían para no poner en riesgo a los demás?</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 30: Activity 6 -->
+        <div class="slide">
+            <h2>Dinámica: Cadena de consecuencias</h2>
+            <div class="activity-box">
+                <h3><i class="fas fa-link"></i> El efecto dominó</h3>
+                <p style="margin-bottom: 20px;">Situación: "Un conductor atropella a un peatón en zona urbana por mirar el móvil unos segundos."</p>
+                <p>Construye la cadena de consecuencias. ¿A quién afecta y cómo?</p>
+                <div class="grid-3" style="margin-top: 20px;">
+                    <div class="card" style="padding: 15px;"><h3 style="font-size: 1.1rem;">Peatón / Familia</h3></div>
+                    <div class="card" style="padding: 15px;"><h3 style="font-size: 1.1rem;">Conductor / Familia</h3></div>
+                    <div class="card" style="padding: 15px;"><h3 style="font-size: 1.1rem;">Sociedad / Recursos</h3></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 31: 5.17 Gender -->
+        <div class="slide">
+            <h2>Perspectiva de género</h2>
+            <p>Analizar cómo los roles sociales y patrones de movilidad influyen en el riesgo.</p>
+            <ul style="margin-top: 30px;">
+                <li><i class="fas fa-chart-line"></i> <span>Diferencias en exposición al riesgo y tipos de desplazamientos.</span></li>
+                <li><i class="fas fa-mars"></i> <span>Influencia de modelos de masculinidad asociados a la velocidad, la competitividad o la aceptación del riesgo.</span></li>
+                <li><i class="fas fa-scale-balanced"></i> <span>El objetivo no es estereotipar, sino promover una movilidad segura, igualitaria y corresponsable.</span></li>
+            </ul>
+            <p style="margin-top: 30px; font-size: 1.4rem; color: var(--accent-green);">Conducir con prudencia es una muestra de madurez y respeto, no de debilidad.</p>
+        </div>
+
+        <!-- SLIDE 32: Activity 5 -->
+        <div class="slide">
+            <h2>Reflexión individual</h2>
+            <div class="activity-box">
+                <h3><i class="fas fa-user-check"></i> "Mi conducta de riesgo más habitual"</h3>
+                <p>Responde en privado. No es obligatorio compartirlo:</p>
+                <ul style="margin-top: 20px;">
+                    <li><i class="fas fa-1"></i> <span>¿Qué conducta de riesgo he realizado al conducir?</span></li>
+                    <li><i class="fas fa-2"></i> <span>¿Por qué la hice? (Prisa, confianza, costumbre...)</span></li>
+                    <li><i class="fas fa-3"></i> <span>¿Qué consecuencias podría haber tenido?</span></li>
+                    <li><i class="fas fa-4"></i> <span>¿Qué compromiso realista asumo desde hoy para evitarla?</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 33: 8 Reflection -->
+        <div class="slide">
+            <h2>Reflexión y sensibilización</h2>
+            <p>La seguridad vial no es solo técnica. Es una <span class="highlight-blue">cuestión ética</span>.</p>
+            <ul style="margin-top: 30px;">
+                <li><i class="fas fa-triangle-exclamation"></i> <span>La pérdida de puntos es una <strong>señal de advertencia</strong>, no solo un castigo.</span></li>
+                <li><i class="fas fa-arrows-left-right"></i> <span>Compartimos el espacio con personas vulnerables.</span></li>
+                <li><i class="fas fa-question-circle"></i> <span>La pregunta principal no debe ser: <em>"¿Me pueden multar?"</em></span></li>
+                <li><i class="fas fa-heart-pulse"></i> <span>La pregunta principal debe ser: <strong><em>"¿Puedo causar daño?"</em></strong></span></li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 34: 9 Summary 1 -->
+        <div class="slide">
+            <h2>Resumen de ideas clave (I)</h2>
+            <ul>
+                <li><i class="fas fa-check-circle" style="color: var(--accent-green);"></i> <span>Los siniestros son un problema social y de salud pública, no mala suerte.</span></li>
+                <li><i class="fas fa-check-circle" style="color: var(--accent-green);"></i> <span>El comportamiento del conductor es el factor más importante.</span></li>
+                <li><i class="fas fa-check-circle" style="color: var(--accent-green);"></i> <span>El siniestro empieza mucho antes del impacto (cadena de decisiones).</span></li>
+                <li><i class="fas fa-check-circle" style="color: var(--accent-green);"></i> <span>La acumulación de factores de riesgo anula el margen de seguridad.</span></li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 35: 9 Summary 2 -->
+        <div class="slide">
+            <h2>Resumen de ideas clave (II)</h2>
+            <ul>
+                <li><i class="fas fa-check-circle" style="color: var(--accent-green);"></i> <span>Mayor velocidad = Menor margen y mayor gravedad.</span></li>
+                <li><i class="fas fa-check-circle" style="color: var(--accent-green);"></i> <span>Las consecuencias son físicas, psicológicas, familiares y económicas.</span></li>
+                <li><i class="fas fa-check-circle" style="color: var(--accent-green);"></i> <span>Peatones, ciclistas y motoristas son usuarios especialmente vulnerables.</span></li>
+                <li><i class="fas fa-check-circle" style="color: var(--accent-green);"></i> <span>Recuperar puntos debe ir unido a recuperar hábitos seguros.</span></li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 36: 13 Final Question -->
+        <div class="slide">
+            <h2>Cierre y Compromiso</h2>
+            <p style="font-size: 1.5rem;">Los siniestros graves no aparecen de la nada. Se construyen con pequeñas decisiones diarias.</p>
+            
+            <div class="final-question">
+                <i class="fas fa-seedling" style="font-size: 2rem; display: block; margin-bottom: 20px; color: var(--accent-green);"></i>
+                ¿Qué conducta concreta puedo cambiar desde hoy para reducir el riesgo de sufrir o provocar un siniestro?
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+        <span class="slide-counter" id="slideCounter">1 / 36</span>
+        <button class="nav-btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const counter = document.getElementById('slideCounter');
+        const progressBar = document.getElementById('progress-bar');
+        
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        function showSlide(index) {
+            if (index >= totalSlides) index = 0;
+            if (index < 0) index = totalSlides - 1;
+            
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+            
+            currentSlide = index;
+            counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            
+            // Update progress bar
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', nextSlide);
+        prevBtn.addEventListener('click', prevSlide);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Initialize
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
